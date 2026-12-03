@@ -15,6 +15,7 @@ from src.config import AppConfig
 from src.data.generator import RWF2000Sequence
 from src.models.convlstm import build_model_from_config
 from src.utils.mlflow_logger import setup_mlflow_and_dagshub
+from src.utils.tensorflow_config import configure_gpu_memory_growth
 
 
 def parse_args():
@@ -60,6 +61,7 @@ def parse_args():
 
 
 def train():
+    configure_gpu_memory_growth()
     args = parse_args()
     config = AppConfig.from_yaml(args.config)
 

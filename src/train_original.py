@@ -28,6 +28,7 @@ from keras import callbacks
 from src.data.generator import RWF2000Sequence
 from src.models.two_stream import build_two_stream_model
 from src.utils.mlflow_logger import setup_mlflow_and_dagshub
+from src.utils.tensorflow_config import configure_gpu_memory_growth
 
 
 def set_seed(seed: int = 0):
@@ -99,6 +100,7 @@ def parse_args():
 
 
 def main():
+    configure_gpu_memory_growth()
     args = parse_args()
 
     # 1. Enforce exact random seed (Seed = 0)
