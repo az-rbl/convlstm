@@ -44,3 +44,8 @@ mlruns/
 Thumbs.db
 Original/
 documents/
+
+# Local  execussion stuff
+*.err
+*.out
+*.sh
