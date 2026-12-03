@@ -13,6 +13,37 @@ from src.data.pose_extractor import SkeletonRenderer
 from src.models.two_stream import build_two_stream_model
 
 
+class _FakeTensor:
+    def __init__(self, values):
+        self.values = values
+
+    def cpu(self):
+        return self
+
+    def numpy(self):
+        return self.values
+
+
+class _FakeKeypoints:
+    def __init__(self, values):
+        self.data = _FakeTensor(values)
+
+
+class _FakePoseResult:
+    def __init__(self, values):
+        self.keypoints = _FakeKeypoints(values)
+
+
+class _FakePoseModel:
+    def __init__(self, values):
+        self.values = values
+        self.calls = []
+
+    def predict(self, **kwargs):
+        self.calls.append(kwargs)
+        return [_FakePoseResult(self.values)]
+
+
 def test_gamma_correction_values():
     # Test lookup table creation
     table = get_gamma_table(gamma=0.67)
@@ -31,7 +62,8 @@ def test_gamma_correction_values():
 
 
 def test_skeleton_renderer_black_background():
-    renderer = SkeletonRenderer()
+    model = _FakePoseModel(np.empty((0, 17, 3), dtype=np.float32))
+    renderer = SkeletonRenderer(pose_model=model)
     dummy_frame = np.random.randint(0, 256, (240, 320, 3), dtype=np.uint8)
     
     # 1. Native rendering
@@ -43,8 +75,22 @@ def test_skeleton_renderer_black_background():
     rendered_target = renderer.render_on_black(dummy_frame, target_size=(112, 112))
     assert rendered_target.shape == (112, 112, 3)
     assert rendered_target.dtype == np.uint8
-    assert np.mean(rendered_target == 0) > 0.8
+    assert np.all(rendered_target == 0)
+    assert model.calls[-1]["max_det"] == 4
+    assert model.calls[-1]["conf"] == 0.5
     renderer.close()
+
+
+def test_skeleton_renderer_draws_yolo_keypoints():
+    keypoints = np.zeros((1, 17, 3), dtype=np.float32)
+    keypoints[0, 5] = (10, 10, 0.9)
+    keypoints[0, 7] = (20, 10, 0.9)
+    renderer = SkeletonRenderer(pose_model=_FakePoseModel(keypoints))
+
+    rendered = renderer.render_on_black(np.zeros((40, 40, 3), dtype=np.uint8))
+
+    assert rendered.shape == (40, 40, 3)
+    assert np.any(rendered != 0)
 
 
 def test_two_stream_architecture_layers():

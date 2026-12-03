@@ -6,7 +6,7 @@ Reference notebook: Best model - final traning (last 20 epochs).ipynb & preproce
 Key specifications:
   - Exact 62,583 trainable parameter architecture
   - 51 frames (50 difference frames) at 100x100 spatial resolution
-  - Pose stream rendered with MediaPipe on black canvas with gamma=0.67
+  - Pose stream rendered with YOLO pose on black canvas with gamma=0.67
   - Keras 'valid' padding on all Conv2D / ConvLSTM2D / DepthwiseConv2D layers
   - No Dropout, no recurrent dropout
   - Adam optimizer with fixed learning_rate=0.001
@@ -51,7 +51,7 @@ def parse_args():
     parser.add_argument(
         "--skeletons_path",
         type=str,
-        default="data/processed/RWF-2000",
+        default="data/processed/yolo-pose/RWF-2000",
         help="Path to preprocessed skeleton videos",
     )
     parser.add_argument(
@@ -239,7 +239,7 @@ def main():
             "depth_multiplier": 2,
             "dense_units": "128-16-1",
             "gamma": 0.67,
-            "pose_extractor": "mediapipe",
+            "pose_extractor": "ultralytics_yolo_pose",
         })
 
         print(f"\n[Training] Starting training for {args.epochs} epochs...")

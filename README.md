@@ -18,7 +18,7 @@ The network converges two complementary streams before spatiotemporal aggregatio
          │                                                  │
 Frame Differencing (ΔI = I_{t+1} - I_t)           Gamma Correction (γ = 0.67)
          │                                                  │
-Batch Normalization                               OpenPose (Skeletons on Black Background)
+Batch Normalization                               YOLO Pose (Skeletons on Black Background)
          │                                                  │
 ConvLSTM2D (9 filters, 3x3, tanh)                 TimeDistributed Conv2D (9 filters, 3x3, ReLU)
          │                                                  │
@@ -107,11 +107,11 @@ python -m src.data.download_dataset --dest data/raw/RWF-2000
 ```
 
 ### 4. Preprocess Skeletons on Black Backgrounds
-Run the preprocessing utility to apply gamma correction ($\gamma = 0.67$) and render skeleton videos on black backgrounds:
+Run the preprocessing utility to apply gamma correction ($\gamma = 0.67$) and render YOLO pose skeleton videos on black backgrounds. Processed videos are stored separately from raw footage:
 ```bash
-python -m src.data.preprocess_skeletons --dataset_dir data/raw/RWF-2000 --output_dir data/processed/RWF-2000 --gamma 0.67 --size 112
+python -m src.data.preprocess_skeletons --dataset_dir data/raw/RWF-2000 --output_dir data/processed/yolo-pose/RWF-2000 --gamma 0.67 --size 112
 ```
-This produces matching `*_skeletons.avi` files alongside the original videos.
+The utility uses Ultralytics `yolo11n-pose.pt` by default (downloaded automatically on first use). This produces matching videos in the separate `data/processed/yolo-pose/RWF-2000` directory.
 
 ### 5. Run Verification Tests (Zero Model Training)
 Verify all components with unit tests using synthetic tensors:

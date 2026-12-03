@@ -2,7 +2,7 @@
 # Aligned with Garcia-Cobo & SanMiguel (CVIU 2023)
 data:
   dataset_path: "data/raw/RWF-2000"
-  skeletons_path: "data/processed/RWF-2000"  # Dedicated directory for rendered skeletons
+  skeletons_path: "data/processed/yolo-pose/RWF-2000"  # Separate YOLO pose output directory
   train_split: "train"
   val_split: "val"
   sequence_length: 50       # Number of consecutive difference frames T (51 frames loaded)

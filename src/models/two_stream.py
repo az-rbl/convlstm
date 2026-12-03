@@ -1,7 +1,7 @@
 """Two-stream converging architecture for video classification (Garcia-Cobo & SanMiguel, CVIU 2023).
 
 Combines:
-  - Pose stream (OpenPose skeletons on black background + 9-filter Conv2D)
+  - Pose stream (YOLO pose skeletons on black background + 9-filter Conv2D)
   - Motion stream (Consecutive frame differences + 9-filter ConvLSTM2D)
   - Pointwise Addition Fusion: BatchNorm(F_RGB) + tanh(F_Change)
   - Spatiotemporal Aggregator (32-filter ConvLSTM2D)
@@ -72,7 +72,7 @@ def build_two_stream_model(
     )(inputs_diff_norm)
 
     # ==========================================
-    # Stream 2: RGB / OpenPose Skeleton Pipeline
+    # Stream 2: RGB / YOLO Pose Skeleton Pipeline
     # ==========================================
     # Match temporal length T = frames_per_video - 1
     inputs_to_weight = layers.Lambda(

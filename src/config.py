@@ -9,7 +9,7 @@ import yaml
 @dataclass
 class DataConfig:
     dataset_path: str = "data/raw/RWF-2000"
-    skeletons_path: str = "data/processed/RWF-2000"
+    skeletons_path: str = "data/processed/yolo-pose/RWF-2000"
     train_split: str = "train"
     val_split: str = "val"
     sequence_length: int = 50
